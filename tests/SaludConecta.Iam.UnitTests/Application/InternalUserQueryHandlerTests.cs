@@ -73,6 +73,27 @@ public sealed class InternalUserQueryHandlerTests
     }
 
     [Fact]
+    public async Task Should_ResolveOwnerAccount_When_UserIdIsThePatientIdOfAPatientWithAccount()
+    {
+        var patient = AccountFactory.Patient();
+        var patientId = patient.PatientId!.Value;
+        var identity = PatientIdentity.Create(
+            patientId, patient.Document, "Rosa", "Huamán", new DateOnly(1974, 3, 15), AccountFactory.Now);
+        _identities.Setup(i => i.GetByIdAsync(patientId, It.IsAny<CancellationToken>())).ReturnsAsync(identity);
+        _accounts.Setup(a => a.GetByPatientIdAsync(patientId, It.IsAny<CancellationToken>())).ReturnsAsync(patient);
+        var handler = new GetInternalUserQueryHandler(_accounts.Object, _identities.Object, _establishments.Object, _time);
+
+        var view = await handler.HandleAsync(new GetInternalUserQuery(patientId), CancellationToken.None);
+
+        Assert.Equal(patient.Id.Value, view.UserId);
+        Assert.Equal(patientId, view.PatientId);
+        Assert.Equal("DNI", view.DocumentType);
+        Assert.Equal("70000001", view.DocumentNumber);
+        Assert.Equal(new DateOnly(1974, 3, 15), view.BirthDate);
+        Assert.True(view.HasAccount);
+    }
+
+    [Fact]
     public async Task Should_ThrowNotFound_When_UserIsUnknown()
     {
         var handler = new GetInternalUserQueryHandler(_accounts.Object, _identities.Object, _establishments.Object, _time);
