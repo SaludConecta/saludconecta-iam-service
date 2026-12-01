@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using SaludConecta.Iam.Application.Abstractions;
 using SaludConecta.Iam.Application.Sessions;
+using SaludConecta.Iam.Domain.ValueObjects;
 using SaludConecta.Iam.Domain.Enums;
 using SaludConecta.Iam.Infrastructure.Security;
 using SaludConecta.Iam.Interfaces.Security;
@@ -35,6 +37,7 @@ public static class AuthenticationConfiguration
                     RoleClaimType = IamClaimTypes.Role,
                     ClockSkew = TimeSpan.FromSeconds(30),
                 };
+                options.Events = new JwtBearerEvents { OnTokenValidated = RejectRevokedSessionsAsync };
             });
 
         var authenticatedUser = new AuthorizationPolicyBuilder()
@@ -57,5 +60,24 @@ public static class AuthenticationConfiguration
                 .RequireRole(ServiceRoles.Service));
 
         return services;
+    }
+
+    /// <summary>A signed-out or revoked session invalidates its access tokens immediately in this service.</summary>
+    private static async Task RejectRevokedSessionsAsync(TokenValidatedContext context)
+    {
+        var sessionClaim = context.Principal?.FindFirst(IamClaimTypes.SessionId)?.Value;
+        if (sessionClaim is null)
+        {
+            return; // Service tokens carry no session.
+        }
+
+        var isActive = Guid.TryParse(sessionClaim, out var sessionId)
+                       && await context.HttpContext.RequestServices
+                           .GetRequiredService<IQueryHandler<SessionStatusQuery, bool>>()
+                           .HandleAsync(new SessionStatusQuery(new SessionId(sessionId)), context.HttpContext.RequestAborted);
+        if (!isActive)
+        {
+            context.Fail("The session is no longer active.");
+        }
     }
 }
