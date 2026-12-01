@@ -41,7 +41,14 @@ public sealed class HealthAndSeedTests(IamApiFactory factory)
         var cancellationToken = TestContext.Current.CancellationToken;
 
         Assert.Equal(10, await db.Establishments.CountAsync(cancellationToken));
-        Assert.Equal(3, await db.PatientIdentities.CountAsync(cancellationToken));
+        // Other tests register patients on the same database: check the seeded ids, not totals.
+        Guid[] seededPatientIds =
+        [
+            Guid.Parse("22222222-0000-0000-0000-000000000001"),
+            Guid.Parse("22222222-0000-0000-0000-000000000002"),
+            Guid.Parse("22222222-0000-0000-0000-000000000003"),
+        ];
+        Assert.Equal(3, await db.PatientIdentities.CountAsync(i => seededPatientIds.Contains(i.PatientId), cancellationToken));
         Assert.Equal(4, await db.ServiceClients.CountAsync(cancellationToken));
         Assert.Equal(1, await db.UserAccounts.CountAsync(a => a.Role == UserRole.ADMIN, cancellationToken));
         var rosa = await db.UserAccounts.SingleAsync(a => a.PatientId == Guid.Parse("22222222-0000-0000-0000-000000000001"), cancellationToken);
