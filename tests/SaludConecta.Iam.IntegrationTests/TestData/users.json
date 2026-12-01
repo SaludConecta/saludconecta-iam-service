@@ -1,0 +1,39 @@
+{
+  "_nota": "Datos FICTICIOS para el entorno local y la demo. IAM los carga al iniciar si SEED__ENABLED=true. Las contraseñas son solo locales.",
+  "network": { "networkId": "ris-lima-norte-demo", "name": "RIS Demo (ficticia)" },
+  "establishments": [
+    { "establishmentId": "11111111-0000-0000-0000-000000000001", "name": "C.S. Santa Rosa", "level": "I-3", "district": "Comas", "fhirSourceId": "fuente-a" },
+    { "establishmentId": "11111111-0000-0000-0000-000000000002", "name": "Hospital Regional", "level": "II-2", "district": "Independencia", "fhirSourceId": "fuente-b" },
+    { "establishmentId": "11111111-0000-0000-0000-000000000003", "name": "C.S. Collique", "level": "I-3", "district": "Comas", "fhirSourceId": null },
+    { "establishmentId": "11111111-0000-0000-0000-000000000004", "name": "P.S. El Álamo", "level": "I-2", "district": "Comas", "fhirSourceId": null },
+    { "establishmentId": "11111111-0000-0000-0000-000000000005", "name": "C.S. Carabayllo", "level": "I-3", "district": "Carabayllo", "fhirSourceId": null },
+    { "establishmentId": "11111111-0000-0000-0000-000000000006", "name": "P.S. Tungasuca", "level": "I-2", "district": "Carabayllo", "fhirSourceId": null },
+    { "establishmentId": "11111111-0000-0000-0000-000000000007", "name": "C.S. Laura Rodríguez", "level": "I-4", "district": "Comas", "fhirSourceId": null },
+    { "establishmentId": "11111111-0000-0000-0000-000000000008", "name": "P.S. Año Nuevo", "level": "I-2", "district": "Comas", "fhirSourceId": null },
+    { "establishmentId": "11111111-0000-0000-0000-000000000009", "name": "C.S. Puente Piedra", "level": "I-3", "district": "Puente Piedra", "fhirSourceId": null },
+    { "establishmentId": "11111111-0000-0000-0000-000000000010", "name": "C.S. Los Olivos", "level": "I-3", "district": "Los Olivos", "fhirSourceId": null }
+  ],
+  "accounts": [
+    { "role": "ADMIN", "email": "admin@demo.saludconecta.pe", "password": "Demo1234!", "documentType": "DNI", "documentNumber": "40000001",
+      "firstNames": "Ana", "lastNames": "Admin", "establishmentId": "11111111-0000-0000-0000-000000000001" },
+    { "role": "PROFESSIONAL", "email": "luis.mendoza@demo.saludconecta.pe", "password": "Demo1234!", "documentType": "DNI", "documentNumber": "40000002",
+      "firstNames": "Luis", "lastNames": "Mendoza", "profession": "PHYSICIAN", "establishmentId": "11111111-0000-0000-0000-000000000001" },
+    { "role": "PROFESSIONAL", "email": "ana.salas@demo.saludconecta.pe", "password": "Demo1234!", "documentType": "DNI", "documentNumber": "40000003",
+      "firstNames": "Ana", "lastNames": "Salas", "profession": "PHYSICIAN", "establishmentId": "11111111-0000-0000-0000-000000000002" },
+    { "role": "PATIENT", "email": "rosa@demo.saludconecta.pe", "password": "Demo1234!", "documentType": "DNI", "documentNumber": "70000001",
+      "firstNames": "Rosa", "lastNames": "Huamán", "birthDate": "1974-03-15", "patientId": "22222222-0000-0000-0000-000000000001" },
+    { "role": "PATIENT", "email": "pedro@demo.saludconecta.pe", "password": "Demo1234!", "documentType": "DNI", "documentNumber": "70000002",
+      "firstNames": "Pedro", "lastNames": "Ramos", "birthDate": "1988-07-02", "patientId": "22222222-0000-0000-0000-000000000002" }
+  ],
+  "patientsWithoutAccount": [
+    { "_nota": "Existe solo en fuente-b. IAM lo registra como 'paciente conocido sin cuenta' para poder buscarlo (acceso de emergencia).",
+      "documentType": "DNI", "documentNumber": "70000003", "firstNames": "Jorge", "lastNames": "Quispe", "birthDate": "1959-11-23",
+      "patientId": "22222222-0000-0000-0000-000000000003" }
+  ],
+  "serviceClients": [
+    { "clientId": "consent-service", "clientSecret": "local-consent-secret" },
+    { "clientId": "integration-service", "clientSecret": "local-integration-secret" },
+    { "clientId": "consultation-service", "clientSecret": "local-consultation-secret" },
+    { "clientId": "alerts-service", "clientSecret": "local-alerts-secret" }
+  ]
+}
