@@ -38,6 +38,7 @@ public sealed class JwtAndServiceTokenTests(IamApiFactory factory)
         var body = await response.ReadJsonAsync();
         Assert.Equal("SERVICE", body.GetProperty("role").GetString());
         Assert.Equal(600, body.GetProperty("expiresIn").GetInt32());
+        Assert.False(body.TryGetProperty("refreshToken", out _));
 
         var jwks = new JsonWebKeySet(await client.GetStringAsync("/.well-known/jwks.json", TestContext.Current.CancellationToken));
         var validation = await new JsonWebTokenHandler().ValidateTokenAsync(
