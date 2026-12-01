@@ -54,12 +54,12 @@ Trazabilidad: EP001 · US001, US002, US004, US005, US006 · TS001, TS002 · RF-0
 |---|---|---|---|
 | POST | `/api/v1/patient-accounts` | Público | US001 |
 | POST | `/api/v1/sessions` | Público | US002 |
-| POST | `/api/v1/sessions/refresh` | Autenticado | US002 |
+| POST | `/api/v1/sessions/refresh` | Público (con refresh token) | US002 |
 | DELETE | `/api/v1/sessions/current` | Autenticado | US002 |
 | GET | `/api/v1/me` | Autenticado | US006 |
 | PATCH | `/api/v1/me/contact` | Autenticado | US006 |
 | POST | `/api/v1/professional-accounts` | ADMIN | US004 |
-| GET | `/api/v1/professional-accounts?document=&establishmentId=&role=&status=` | ADMIN | US004, US005 |
+| GET | `/api/v1/professional-accounts?document=&establishmentId=&profession=&status=&page=&size=` | ADMIN | US004, US005 |
 | GET | `/api/v1/professional-accounts/{accountId}` | ADMIN | US005 |
 | PATCH | `/api/v1/professional-accounts/{accountId}/deactivation` | ADMIN | US005 |
 | GET | `/api/v1/establishments` | ADMIN, PROFESSIONAL | US004 |
