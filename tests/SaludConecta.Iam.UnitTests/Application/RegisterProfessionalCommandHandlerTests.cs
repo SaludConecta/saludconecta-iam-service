@@ -30,10 +30,12 @@ public sealed class RegisterProfessionalCommandHandlerTests
             _accounts.Object, _establishments.Object, _hasher.Object, _outbox.Object, _unitOfWork.Object, new FakeTimeProvider());
     }
 
+    private const string DefaultPassword = "Temporal123";
+
     private static RegisterProfessionalCommand Command(
         string profession = "NURSE",
         Guid? establishmentId = null,
-        string? temporaryPassword = "Temporal123") =>
+        string? temporaryPassword = DefaultPassword) =>
         new("DNI", "40000099", "Carla", "Ríos", "carla@demo.pe", profession, establishmentId ?? AccountFactory.SantaRosa.Value, temporaryPassword);
 
     [Fact]
@@ -55,17 +57,16 @@ public sealed class RegisterProfessionalCommandHandlerTests
         _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    [Fact]
-    public async Task Should_GenerateUnknownPassword_When_TemporaryPasswordIsOmitted()
+    [Theory]
+    [InlineData(null)]
+    [InlineData("corta")]
+    public async Task Should_RejectAsValidation_When_TemporaryPasswordIsMissingOrTooShort(string? temporaryPassword)
     {
-        UserAccount? saved = null;
-        _accounts.Setup(a => a.Add(It.IsAny<UserAccount>())).Callback<UserAccount>(account => saved = account);
+        var exception = await Assert.ThrowsAsync<RequestValidationException>(() =>
+            _handler.HandleAsync(Command(temporaryPassword: temporaryPassword), CancellationToken.None));
 
-        await _handler.HandleAsync(Command(temporaryPassword: null), CancellationToken.None);
-
-        Assert.NotNull(saved);
-        Assert.StartsWith("hash:", saved.PasswordHash);
-        Assert.True(saved.PasswordHash.Length > "hash:".Length + 20);
+        Assert.Contains("temporaryPassword", exception.Errors.Keys);
+        _accounts.Verify(a => a.Add(It.IsAny<UserAccount>()), Times.Never);
     }
 
     [Fact]
