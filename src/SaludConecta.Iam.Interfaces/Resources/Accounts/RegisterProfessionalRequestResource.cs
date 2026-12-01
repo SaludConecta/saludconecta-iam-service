@@ -26,5 +26,6 @@ public sealed record RegisterProfessionalRequestResource
     [Required(ErrorMessage = "Seleccione el establecimiento")]
     public Guid? EstablishmentId { get; init; }
 
+    [Required(ErrorMessage = "Ingrese la contraseña temporal")]
     public string? TemporaryPassword { get; init; }
 }

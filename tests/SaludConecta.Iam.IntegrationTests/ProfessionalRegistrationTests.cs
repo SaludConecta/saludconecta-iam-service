@@ -100,6 +100,28 @@ public sealed class ProfessionalRegistrationTests(IamApiFactory factory)
     }
 
     [Fact]
+    public async Task Should_Return400_When_TemporaryPasswordIsMissing()
+    {
+        using var client = factory.CreateClient();
+        client.WithBearer((await client.SignInAsync(ApiClientExtensions.AdminEmail)).AccessToken);
+
+        var response = await client.PostAsJsonAsync("/api/v1/professional-accounts", new
+        {
+            documentType = "DNI",
+            documentNumber = TestData.NewDni(),
+            firstNames = "Carla",
+            lastNames = "Ríos",
+            email = TestData.NewEmail("sinclave"),
+            profession = "NURSE",
+            establishmentId = HospitalRegional,
+        }, Cancellation);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var errors = (await response.ReadJsonAsync()).GetProperty("errors");
+        Assert.Equal("Ingrese la contraseña temporal", errors.GetProperty("temporaryPassword")[0].GetString());
+    }
+
+    [Fact]
     public async Task Should_ListEstablishments_When_ProfessionalRequestsThem()
     {
         using var client = factory.CreateClient();

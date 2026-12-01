@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using SaludConecta.Iam.Application.Abstractions;
 using SaludConecta.Iam.Application.Common;
 using SaludConecta.Iam.Application.Exceptions;
@@ -21,7 +20,10 @@ public sealed record RegisterProfessionalCommand(
     Guid? EstablishmentId,
     string? TemporaryPassword);
 
-/// <summary>US004: an administrator registers a professional linked to an establishment of the network.</summary>
+/// <summary>
+/// US004: an administrator registers a professional linked to an establishment of the network,
+/// with the temporary password the administrator hands over to the professional.
+/// </summary>
 public sealed class RegisterProfessionalCommandHandler(
     IUserAccountRepository accounts,
     IEstablishmentRepository establishments,
@@ -40,10 +42,7 @@ public sealed class RegisterProfessionalCommandHandler(
             errors.Add("profession", "Seleccione una profesión válida");
         }
 
-        if (command.TemporaryPassword is not null)
-        {
-            PasswordPolicy.Validate(command.TemporaryPassword, "temporaryPassword", errors);
-        }
+        PasswordPolicy.Validate(command.TemporaryPassword, "temporaryPassword", errors);
 
         Establishment? establishment = null;
         if (command.EstablishmentId is not { } establishmentId || establishmentId == Guid.Empty)
@@ -71,8 +70,6 @@ public sealed class RegisterProfessionalCommandHandler(
             throw new ConflictException(AccountMessages.EmailAlreadyRegistered);
         }
 
-        // Without a temporary password the account gets an unguessable one that nobody knows.
-        var password = command.TemporaryPassword ?? Convert.ToBase64String(RandomNumberGenerator.GetBytes(24));
         var account = UserAccount.RegisterProfessional(
             document!,
             command.FirstNames,
@@ -80,7 +77,7 @@ public sealed class RegisterProfessionalCommandHandler(
             email!,
             profession,
             establishment!.Id,
-            secretHasher.Hash(password),
+            secretHasher.Hash(command.TemporaryPassword!),
             timeProvider.GetUtcNow());
 
         accounts.Add(account);
