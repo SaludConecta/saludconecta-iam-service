@@ -54,6 +54,8 @@ public sealed class IamApiFactory : WebApplicationFactory<Program>, IAsyncLifeti
         builder.UseSetting("RabbitMq:Username", RabbitUser);
         builder.UseSetting("RabbitMq:Password", RabbitPassword);
         builder.UseSetting("Outbox:PollingIntervalMilliseconds", "200");
+        builder.UseSetting("Auth:GenerateSigningKeyIfMissing", "true");
+        builder.UseSetting("Auth:SigningKeyPath", Path.Combine(Path.GetTempPath(), $"iam-it-{Guid.NewGuid():N}", "signing.pem"));
     }
 
 }

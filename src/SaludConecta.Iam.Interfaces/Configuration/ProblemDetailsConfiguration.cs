@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using SaludConecta.Iam.Interfaces.Middleware;
@@ -7,12 +8,32 @@ namespace SaludConecta.Iam.Interfaces.Configuration;
 
 public static class ProblemDetailsConfiguration
 {
+    private static readonly Dictionary<int, string> SpanishTitles = new()
+    {
+        [StatusCodes.Status400BadRequest] = "Solicitud inválida",
+        [StatusCodes.Status401Unauthorized] = "No autenticado",
+        [StatusCodes.Status403Forbidden] = "Sin permiso",
+        [StatusCodes.Status404NotFound] = "No encontrado",
+        [StatusCodes.Status405MethodNotAllowed] = "Método no permitido",
+        [StatusCodes.Status409Conflict] = "Conflicto con el estado actual",
+        [StatusCodes.Status415UnsupportedMediaType] = "Tipo de contenido no soportado",
+        [StatusCodes.Status423Locked] = "Cuenta bloqueada temporalmente",
+        [StatusCodes.Status500InternalServerError] = "Error interno",
+    };
+
     public static IServiceCollection AddProblemDetailsWithCorrelation(this IServiceCollection services)
     {
         services.AddProblemDetails(options => options.CustomizeProblemDetails = context =>
         {
             var problem = context.ProblemDetails;
             problem.Type ??= $"https://httpstatuses.io/{problem.Status}";
+            if (problem.Status is { } status
+                && (problem.Title is null || problem.Title == ReasonPhrases.GetReasonPhrase(status))
+                && SpanishTitles.TryGetValue(status, out var title))
+            {
+                problem.Title = title;
+            }
+
             problem.Instance ??= context.HttpContext.Request.Path;
             if (context.HttpContext.Items.TryGetValue(CorrelationIdMiddleware.HeaderName, out var correlationId))
             {
