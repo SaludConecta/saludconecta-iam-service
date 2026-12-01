@@ -68,7 +68,7 @@ Trazabilidad: EP001 · US001, US002, US004, US005, US006 · TS001, TS002 · RF-0
 ### Endpoints internos
 | Método | Ruta | Consumidor | Propósito |
 |---|---|---|---|
-| GET | `/internal/v1/users/{userId}` | C&T, CCC, CI | Nombre, rol, establecimiento y documento (este último solo para pacientes) |
+| GET | `/internal/v1/users/{userId}` | C&T, CCC, CI | Nombre, rol, establecimiento y documento (este último solo para pacientes). `{userId}` acepta `accountId` o `patientId` (con o sin cuenta); para identificar al paciente se lee `patientId`, no `userId` |
 | GET | `/internal/v1/patient-accounts?documentType=&documentNumber=` | CCC | Resolver un paciente por documento (búsqueda); devuelve `hasAccount` |
 | POST | `/internal/v1/service-tokens` | Todos | Token de servicio (client credentials) |
 | POST | `/internal/v1/credentials/verify` | C&T | Reautenticación para el acceso de emergencia (`accountId` + contraseña → válido/no válido; cuenta como intento fallido) |

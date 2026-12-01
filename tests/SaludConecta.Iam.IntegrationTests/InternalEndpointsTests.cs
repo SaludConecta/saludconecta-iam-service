@@ -57,6 +57,11 @@ public sealed class InternalEndpointsTests(IamApiFactory factory)
 
         var byId = await client.GetAsync($"/internal/v1/users/{patientId}", Cancellation);
         Assert.Equal(HttpStatusCode.OK, byId.StatusCode);
+        var byIdUser = await byId.ReadJsonAsync();
+        Assert.False(byIdUser.GetProperty("hasAccount").GetBoolean());
+        Assert.Equal(patientId.ToString(), byIdUser.GetProperty("patientId").GetString());
+        Assert.Equal("DNI", byIdUser.GetProperty("documentType").GetString());
+        Assert.Equal(dni, byIdUser.GetProperty("documentNumber").GetString());
     }
 
     [Fact]
@@ -67,6 +72,25 @@ public sealed class InternalEndpointsTests(IamApiFactory factory)
         var response = await client.GetAsync($"/internal/v1/patient-accounts?documentType=DNI&documentNumber={TestData.NewDni()}", Cancellation);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Should_ResolvePatientWithAccount_When_ServiceRequestsUserByPatientId()
+    {
+        var accountId = await AccountIdOfAsync(ApiClientExtensions.PatientEmail);
+        using var client = await ServiceClientAsync();
+
+        var response = await client.GetAsync($"/internal/v1/users/{RosaPatientId}", Cancellation);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var user = await response.ReadJsonAsync();
+        Assert.Equal(accountId, user.GetProperty("userId").GetString());
+        Assert.NotEqual(RosaPatientId, accountId);
+        Assert.Equal("PATIENT", user.GetProperty("role").GetString());
+        Assert.Equal(RosaPatientId, user.GetProperty("patientId").GetString());
+        Assert.Equal("DNI", user.GetProperty("documentType").GetString());
+        Assert.Equal("70000001", user.GetProperty("documentNumber").GetString());
+        Assert.True(user.GetProperty("hasAccount").GetBoolean());
     }
 
     [Fact]
