@@ -30,6 +30,10 @@ public static class DependencyInjection
         services.AddScoped<IPatientIdentityRepository, PatientIdentityRepository>();
         services.AddScoped<IServiceClientRepository, ServiceClientRepository>();
         services.AddSingleton<ISecretHasher, SecretHasher>();
+        services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
+        services.AddSingleton<RsaSigningKeyProvider>();
+        services.AddSingleton<IAccessTokenIssuer, JwtAccessTokenIssuer>();
+        services.AddSingleton<IRefreshTokenGenerator, RefreshTokenGenerator>();
 
         services.Configure<DatabaseOptions>(configuration.GetSection(DatabaseOptions.SectionName));
         services.Configure<SeedOptions>(configuration.GetSection(SeedOptions.SectionName));
