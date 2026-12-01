@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SaludConecta.Iam.Application.Abstractions;
 using SaludConecta.Iam.Application.ServiceTokens;
-using SaludConecta.Iam.Application.Sessions;
 using SaludConecta.Iam.Interfaces.Assemblers;
 using SaludConecta.Iam.Interfaces.Resources.Sessions;
 
@@ -13,12 +12,12 @@ namespace SaludConecta.Iam.Interfaces.Controllers;
 [AllowAnonymous]
 [Route("internal/v1/service-tokens")]
 [Tags("IAM")]
-public sealed class ServiceTokensController(ICommandHandler<IssueServiceTokenCommand, TokenResult> handler) : ControllerBase
+public sealed class ServiceTokensController(ICommandHandler<IssueServiceTokenCommand, ServiceTokenResult> handler) : ControllerBase
 {
     [HttpPost]
-    [ProducesResponseType<TokenResource>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ServiceTokenResource>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, "application/problem+json")]
-    public async Task<ActionResult<TokenResource>> IssueAsync(ServiceTokenRequestResource request, CancellationToken cancellationToken)
+    public async Task<ActionResult<ServiceTokenResource>> IssueAsync(ServiceTokenRequestResource request, CancellationToken cancellationToken)
     {
         var result = await handler.HandleAsync(new IssueServiceTokenCommand(request.ClientId!, request.ClientSecret!), cancellationToken);
         return Ok(TokenResourceAssembler.ToResource(result));

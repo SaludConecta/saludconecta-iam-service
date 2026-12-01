@@ -7,15 +7,18 @@ namespace SaludConecta.Iam.Application.ServiceTokens;
 
 public sealed record IssueServiceTokenCommand(string ClientId, string ClientSecret);
 
+/// <summary>ServiceTokenResponse (contract): not renewable, so it carries no refresh token.</summary>
+public sealed record ServiceTokenResult(string AccessToken, int ExpiresIn, string Role);
+
 /// <summary>Client credentials flow for internal calls (TS002).</summary>
 public sealed class IssueServiceTokenCommandHandler(
     IServiceClientRepository serviceClients,
     ISecretHasher secretHasher,
-    IAccessTokenIssuer tokenIssuer) : ICommandHandler<IssueServiceTokenCommand, TokenResult>
+    IAccessTokenIssuer tokenIssuer) : ICommandHandler<IssueServiceTokenCommand, ServiceTokenResult>
 {
     private const string InvalidCredentials = "Credenciales de servicio inválidas.";
 
-    public async Task<TokenResult> HandleAsync(IssueServiceTokenCommand command, CancellationToken cancellationToken)
+    public async Task<ServiceTokenResult> HandleAsync(IssueServiceTokenCommand command, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(command.ClientId) || string.IsNullOrEmpty(command.ClientSecret))
         {
@@ -29,8 +32,6 @@ public sealed class IssueServiceTokenCommandHandler(
         }
 
         var token = tokenIssuer.IssueForService(client.ClientId);
-
-        // Service tokens are not renewable: the client requests a new one with its credentials.
-        return new TokenResult(token.Token, token.ExpiresInSeconds, string.Empty, ServiceRoles.Service);
+        return new ServiceTokenResult(token.Token, token.ExpiresInSeconds, ServiceRoles.Service);
     }
 }
